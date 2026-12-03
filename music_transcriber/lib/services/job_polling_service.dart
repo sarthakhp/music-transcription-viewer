@@ -1,3 +1,4 @@
+import '../utils/stage_clock.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../config/api_config.dart';
@@ -104,6 +105,8 @@ class JobPollingService {
         progress: status.progress,
         stageProgress: status.stageProgress,
         message: status.message,
+        stageClock: StageClock.fromStatus(status),
+        cpuPercent: status.cpuPercent,
       );
 
       // Check if job is complete, failed, or cancelled

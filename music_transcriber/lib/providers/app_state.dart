@@ -1,3 +1,4 @@
+import '../utils/stage_clock.dart';
 import 'package:flutter/foundation.dart';
 import '../models/audio_content_type.dart';
 import '../models/pitch_data.dart';
@@ -37,6 +38,8 @@ class AppState extends ChangeNotifier {
   ProcessingStage? _processingStage;
   int _processingProgress = 0;
   int _stageProgress = 0;
+  StageClock? _stageClock;
+  double? _cpuPercent;
   String? _processingMessage;
   bool _isUploading = false;
   bool _isProcessing = false;
@@ -105,6 +108,8 @@ class AppState extends ChangeNotifier {
   ProcessingStage? get processingStage => _processingStage;
   int get processingProgress => _processingProgress;
   int get stageProgress => _stageProgress;
+  StageClock? get stageClock => _stageClock;
+  double? get cpuPercent => _cpuPercent;
   String? get processingMessage => _processingMessage;
   bool get isUploading => _isUploading;
   bool get isProcessing => _isProcessing;
@@ -257,7 +262,11 @@ class AppState extends ChangeNotifier {
     required int progress,
     int stageProgress = 0,
     String? message,
+    StageClock? stageClock,
+    double? cpuPercent,
   }) {
+    _stageClock = stageClock;
+    _cpuPercent = cpuPercent;
     _currentJobId = jobId;
     _jobStatus = status;
     _processingStage = stage;

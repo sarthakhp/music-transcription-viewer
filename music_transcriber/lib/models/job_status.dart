@@ -98,6 +98,18 @@ enum ProcessingStage {
   }
 }
 
+/// Wall-clock time of one pipeline stage. [seconds] is null while it runs.
+class StageTiming {
+  final double start; // server epoch seconds
+  final double? seconds;
+  const StageTiming({required this.start, this.seconds});
+
+  factory StageTiming.fromJson(Map<String, dynamic> json) => StageTiming(
+        start: (json['start'] as num).toDouble(),
+        seconds: (json['seconds'] as num?)?.toDouble(),
+      );
+}
+
 /// Job status response model
 class JobStatusResponse {
   final String id;
@@ -107,6 +119,9 @@ class JobStatusResponse {
   final int stageProgress;
   final String? errorMessage;
   final String? message;
+  final Map<String, StageTiming> stageTimings;
+  final double? serverTime;
+  final double? cpuPercent;
 
   const JobStatusResponse({
     required this.id,
@@ -116,6 +131,9 @@ class JobStatusResponse {
     this.stageProgress = 0,
     this.errorMessage,
     this.message,
+    this.stageTimings = const {},
+    this.serverTime,
+    this.cpuPercent,
   });
 
   factory JobStatusResponse.fromJson(Map<String, dynamic> json) {
@@ -130,6 +148,13 @@ class JobStatusResponse {
         stageProgress: (json['stage_progress'] as num?)?.toInt() ?? 0,
         errorMessage: json['error_message'] as String?,
         message: json['message'] as String?,
+        stageTimings: {
+          for (final e in (json['stage_timings'] as Map? ?? const {}).entries)
+            e.key as String:
+                StageTiming.fromJson(Map<String, dynamic>.from(e.value as Map)),
+        },
+        serverTime: (json['server_time'] as num?)?.toDouble(),
+        cpuPercent: (json['cpu_percent'] as num?)?.toDouble(),
       );
     } catch (e) {
       throw FormatException('Failed to parse JobStatusResponse: $e, JSON: $json');

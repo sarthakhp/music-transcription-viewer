@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
 import '../models/job_status.dart';
+import '../utils/stage_clock.dart';
 
 /// Widget to display job processing status with progress
 class ProcessingStatusCard extends StatefulWidget {
@@ -15,6 +17,22 @@ class ProcessingStatusCard extends StatefulWidget {
 
 class _ProcessingStatusCardState extends State<ProcessingStatusCard> {
   bool _isCancelling = false;
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    // Re-draw each second so the running stage's time counts up.
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +106,9 @@ class _ProcessingStatusCardState extends State<ProcessingStatusCard> {
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
+                    if (appState.cpuPercent != null)
+                      Text('CPU ${appState.cpuPercent!.round()}%',
+                          style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -228,6 +249,7 @@ class _ProcessingStatusCardState extends State<ProcessingStatusCard> {
             ProcessingStage.download,
             currentStage,
             stageProgress,
+            appState.stageClock,
           ),
           const SizedBox(width: 8),
         ],
@@ -237,6 +259,7 @@ class _ProcessingStatusCardState extends State<ProcessingStatusCard> {
           ProcessingStage.separation,
           currentStage,
           stageProgress,
+          appState.stageClock,
         ),
         const SizedBox(width: 8),
         _buildStageChip(
@@ -245,6 +268,7 @@ class _ProcessingStatusCardState extends State<ProcessingStatusCard> {
           ProcessingStage.transcription,
           currentStage,
           stageProgress,
+          appState.stageClock,
         ),
         const SizedBox(width: 8),
         _buildStageChip(
@@ -253,6 +277,7 @@ class _ProcessingStatusCardState extends State<ProcessingStatusCard> {
           ProcessingStage.instruments,
           currentStage,
           stageProgress,
+          appState.stageClock,
         ),
         const SizedBox(width: 8),
         _buildStageChip(
@@ -261,6 +286,7 @@ class _ProcessingStatusCardState extends State<ProcessingStatusCard> {
           ProcessingStage.chords,
           currentStage,
           stageProgress,
+          appState.stageClock,
         ),
       ],
     );
@@ -273,7 +299,9 @@ class _ProcessingStatusCardState extends State<ProcessingStatusCard> {
     ProcessingStage stage,
     ProcessingStage? currentStage,
     int stageProgress,
+    StageClock? clock,
   ) {
+    final time = clock?.labelFor(stage.name);
     final isActive = currentStage == stage;
     final isPast = currentStage != null &&
         currentStage.index > stage.index;
@@ -321,7 +349,15 @@ class _ProcessingStatusCardState extends State<ProcessingStatusCard> {
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
-              if (isActive)
+              if (time != null)
+                Text(
+                  isActive ? '$stageProgress% · $time' : time,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: contentColor,
+                    fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                  ),
+                )
+              else if (isActive)
                 Text(
                   '$stageProgress%',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
