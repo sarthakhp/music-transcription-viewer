@@ -463,7 +463,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
         void handleLoadNew() => _resetViewer(goHome: true);
 
-        return Focus(
+        // Phone back button inside a song returns to the library instead of
+        // quitting the app (the router replaces `/` with `/jobs/:id`).
+        return PopScope(
+          canPop: !(shell.isReady || shell.isPreparingAudio),
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) handleLoadNew();
+          },
+          child: Focus(
           focusNode: _focusNode,
           onKeyEvent: _handleKeyEvent,
           autofocus: true,
@@ -600,6 +607,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ],
               ),
             ),
+          ),
           ),
         );
       },
