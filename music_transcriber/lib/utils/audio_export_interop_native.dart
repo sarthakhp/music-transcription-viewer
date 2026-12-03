@@ -13,6 +13,8 @@ Future<Uint8List> jsExportMp3(
   required int semitones,
   required double speed,
   void Function(double progress)? onProgress,
+  double? startSeconds,
+  double? endSeconds,
 }) async {
   final lame = await rootBundle.loadString('assets/export/lame.min.js');
   final processor = await rootBundle.loadString('assets/export/soundtouch-processor.js');
@@ -54,6 +56,6 @@ Future<Uint8List> jsExportMp3(
     final end = i + chunkSize < bytes.length ? i + chunkSize : bytes.length;
     await controller.runJavaScript("feed('${base64Encode(bytes.sublist(i, end))}')");
   }
-  await controller.runJavaScript('run($semitones, $speed)');
+  await controller.runJavaScript('run($semitones, $speed, ${startSeconds ?? 0}, ${endSeconds ?? 0})');
   return done.future;
 }

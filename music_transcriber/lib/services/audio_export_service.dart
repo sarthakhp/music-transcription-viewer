@@ -10,6 +10,8 @@ class AudioExportService {
     required int semitones,
     required double speed,
     void Function(double progress)? onProgress,
+    double? startSeconds,
+    double? endSeconds,
   }) {
     if (sourceBytes.isEmpty) {
       throw ArgumentError('sourceBytes must not be empty');
@@ -19,6 +21,8 @@ class AudioExportService {
       semitones: semitones,
       speed: speed,
       onProgress: onProgress,
+      startSeconds: startSeconds,
+      endSeconds: endSeconds,
     );
   }
 }

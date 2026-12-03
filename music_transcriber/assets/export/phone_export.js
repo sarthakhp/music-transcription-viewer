@@ -46,13 +46,26 @@
     return btoa(s);
   }
 
+function sliceBuffer(buf, startSec, endSec) {
+  const rate = buf.sampleRate;
+  const from = Math.max(0, Math.floor(startSec * rate));
+  const to = Math.min(buf.length, Math.ceil(endSec * rate));
+  if (to - from <= 0) return buf;
+  const out = new AudioBuffer({ length: to - from, numberOfChannels: buf.numberOfChannels, sampleRate: rate });
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    out.copyToChannel(buf.getChannelData(c).subarray(from, to), c);
+  }
+  return out;
+}
+
   window.feed = function (b64chunk) { chunks.push(b64chunk); };
 
-  window.run = async function (semitones, speed) {
+  window.run = async function (semitones, speed, startSec, endSec) {
     try {
       var tmp = new AudioContext();
       var decoded;
       try { decoded = await tmp.decodeAudioData(toBytes()); } finally { await tmp.close(); }
+      if (endSec > startSec) decoded = sliceBuffer(decoded, startSec, endSec);
       var rate = decoded.sampleRate;
       var len = Math.ceil((decoded.duration / speed + TAIL) * rate);
       var ctx = new OfflineAudioContext(2, len, rate);

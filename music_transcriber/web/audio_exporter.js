@@ -75,10 +75,25 @@ function encodeMp3(leftFloat, rightFloat, sampleRate) {
  * @param {number} semitones - pitch shift, independent of speed.
  * @param {number} speed - tempo multiplier (1.0 = original speed).
  * @param {(fraction: number) => void} [onProgress] - called with 0..1.
+ * @param {number} [startSec] - optional region start (seconds, source time).
+ * @param {number} [endSec] - optional region end.
  * @returns {Promise<Uint8Array>} encoded MP3 bytes.
  */
-export async function exportMp3(arrayBuffer, semitones, speed, onProgress) {
-  const decoded = await decodeToAudioBuffer(arrayBuffer);
+function sliceBuffer(buf, startSec, endSec) {
+  const rate = buf.sampleRate;
+  const from = Math.max(0, Math.floor(startSec * rate));
+  const to = Math.min(buf.length, Math.ceil(endSec * rate));
+  if (to - from <= 0) return buf;
+  const out = new AudioBuffer({ length: to - from, numberOfChannels: buf.numberOfChannels, sampleRate: rate });
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    out.copyToChannel(buf.getChannelData(c).subarray(from, to), c);
+  }
+  return out;
+}
+
+export async function exportMp3(arrayBuffer, semitones, speed, onProgress, startSec, endSec) {
+  let decoded = await decodeToAudioBuffer(arrayBuffer);
+  if (endSec != null && endSec > startSec) decoded = sliceBuffer(decoded, startSec, endSec);
   const sampleRate = decoded.sampleRate;
   const outputSeconds = decoded.duration / speed + TAIL_PADDING_SECONDS;
   const outputLength = Math.ceil(outputSeconds * sampleRate);

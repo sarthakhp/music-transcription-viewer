@@ -10,6 +10,8 @@ extension type _AudioExporterJS._(JSObject _) implements JSObject {
     int semitones,
     num speed,
     JSFunction? onProgress,
+    num startSec,
+    num endSec,
   );
 }
 
@@ -22,12 +24,15 @@ Future<Uint8List> jsExportMp3(
   required int semitones,
   required double speed,
   void Function(double progress)? onProgress,
+  double? startSeconds,
+  double? endSeconds,
 }) async {
   final progressCallback = onProgress == null
       ? null
       : ((JSNumber fraction) => onProgress(fraction.toDartDouble)).toJS;
   final result = await _js
-      .exportMp3(bytes.buffer.toJS, semitones, speed, progressCallback)
+      .exportMp3(bytes.buffer.toJS, semitones, speed, progressCallback,
+          startSeconds ?? 0, endSeconds ?? 0)
       .toDart;
   return result.toDart;
 }

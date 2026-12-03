@@ -225,8 +225,39 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     });
   }
 
+  /// true = cycle region only, false = whole track, null = cancelled.
+  Future<bool?> _askExportScope() {
+    final len = (_cycle.end - _cycle.start).toStringAsFixed(1);
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Export which part?'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('Cycle region only (${len}s)'),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Whole track'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _downloadStem(String stemLabel, Uint8List sourceBytes) async {
     if (_isExporting) return;
+    double? regionStart;
+    double? regionEnd;
+    if (_cycle.hasRegion) {
+      final regionOnly = await _askExportScope();
+      if (regionOnly == null || !mounted) return;
+      if (regionOnly) {
+        regionStart = _cycle.start;
+        regionEnd = _cycle.end;
+      }
+    }
     setState(() {
       _isExporting = true;
       _exportProgress = 0;
@@ -243,6 +274,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       if (_playbackSpeed != 1.0) {
         suffix.write('_${_playbackSpeed}x');
       }
+      if (regionStart != null) suffix.write('_region');
       final filename = '$baseName$suffix.mp3';
 
       final mp3Bytes = await AudioExportService.exportMp3(
@@ -252,6 +284,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         onProgress: (p) {
           if (mounted) setState(() => _exportProgress = p);
         },
+        startSeconds: regionStart,
+        endSeconds: regionEnd,
       );
       downloadBytes(mp3Bytes, filename, 'audio/mpeg');
     } catch (e) {
