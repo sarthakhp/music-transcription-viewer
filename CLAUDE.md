@@ -102,6 +102,12 @@ Source of truth: `_handleKeyEvent` in `home_screen_view_controls.dart` (keep `ke
 | `0` | Seek to start |
 | `1`-`9` | Seek to 10%-90% of the track |
 | `A` | Toggle auto-scroll |
+| `S` | Sargam / Western notation |
+| `V` / `B` / `N` | Show/hide Vocals / Bass / Other |
+| `J` / `L` | Seek -/+5s |
+| `Home` / `End` | Start / end (cycle edges when cycle is on) |
+| `G` | Go to cycle start |
+| `R` | Reset zoom |
 | `⇧,` / `⇧.` (`<` / `>`) | Speed down/up one preset |
 | `\` | Reset speed to 1x |
 | `T` | Toggle tanpura drone |

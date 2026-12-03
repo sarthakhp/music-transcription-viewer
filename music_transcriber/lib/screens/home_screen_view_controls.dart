@@ -284,6 +284,55 @@ extension _HomeScreenViewControls on _HomeScreenState {
         _toggleCycle();
         return KeyEventResult.handled;
       }
+      final shift = HardwareKeyboard.instance.isShiftPressed;
+      final key = event.logicalKey;
+      // S: Sargam / Western notation
+      if (key == LogicalKeyboardKey.keyS && !shift) {
+        setState(() => _sargamEnabled = !_sargamEnabled);
+        _userSettings.saveSargamEnabled(_sargamEnabled);
+        _saveCurrentJobSettings();
+        return KeyEventResult.handled;
+      }
+      // V / B / N: show or hide the Vocals / Bass / Other layers
+      if (key == LogicalKeyboardKey.keyV) {
+        setState(() => _showVocals = !_showVocals);
+        _debouncedSaveJobSettings();
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.keyB) {
+        setState(() => _showBass = !_showBass);
+        _debouncedSaveJobSettings();
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.keyN) {
+        setState(() => _showOther = !_showOther);
+        _debouncedSaveJobSettings();
+        return KeyEventResult.handled;
+      }
+      // J / L: back / forward 5s (YouTube style). Home / End: start / end.
+      if (key == LogicalKeyboardKey.keyJ || key == LogicalKeyboardKey.keyL) {
+        final dir = key == LogicalKeyboardKey.keyJ ? -1 : 1;
+        _seekTo((currentTime + dir * 5).clamp(0, maxTime));
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.home) {
+        _seekTo(_cycle.active ? _cycle.start : 0);
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.end) {
+        _seekTo(_cycle.active ? _cycle.end : maxTime);
+        return KeyEventResult.handled;
+      }
+      // R: reset zoom
+      if (key == LogicalKeyboardKey.keyR) {
+        _viewState.resetZoom();
+        return KeyEventResult.handled;
+      }
+      // G: jump to the start of the cycle region (if any)
+      if (key == LogicalKeyboardKey.keyG && _cycle.hasRegion) {
+        _seekTo(_cycle.start);
+        return KeyEventResult.handled;
+      }
       if (event.logicalKey == LogicalKeyboardKey.keyK) {
         _toggleCountIn();
         return KeyEventResult.handled;
