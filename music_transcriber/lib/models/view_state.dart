@@ -9,8 +9,8 @@ class ViewState extends ChangeNotifier {
   double _viewStartTime = 0;
   double _viewWindowSize = 30;
 
-  static const double minWindowSize = 5;
-  static const double maxWindowSize = 120;
+  static const double minWindowSize = 0.5;
+  static const double maxWindowSize = 300;
   static const double zoomFactor = 1.2;
 
   double get viewStartTime => _viewStartTime;
@@ -21,8 +21,8 @@ class ViewState extends ChangeNotifier {
   double _yZoomScale = 1.0;
   double _yPanOffset = 0.0;
 
-  static const double minYZoomScale = 0.5;
-  static const double maxYZoomScale = 6.0;
+  static const double minYZoomScale = 0.25;
+  static const double maxYZoomScale = 40.0;
 
   double get yZoomScale => _yZoomScale;
   double get yPanOffset => _yPanOffset;
