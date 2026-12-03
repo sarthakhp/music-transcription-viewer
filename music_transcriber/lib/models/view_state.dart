@@ -106,7 +106,6 @@ class ViewState extends ChangeNotifier {
         .clamp(minWindowSize, maxWindowSize);
     _viewStartTime = (centerTime - _viewWindowSize / 2)
         .clamp(0, max(0, maxTime - _viewWindowSize));
-    _autoScroll = false;
     _markDirty();
   }
 
@@ -116,7 +115,6 @@ class ViewState extends ChangeNotifier {
         .clamp(minWindowSize, maxWindowSize);
     _viewStartTime = (centerTime - _viewWindowSize / 2)
         .clamp(0, max(0, maxTime - _viewWindowSize));
-    _autoScroll = false;
     _markDirty();
   }
 
@@ -131,7 +129,6 @@ class ViewState extends ChangeNotifier {
     _viewStartTime = (focalTime - newWindowSize * focalPointRatio)
         .clamp(0.0, max(0.0, maxTime - newWindowSize).toDouble());
     _viewWindowSize = newWindowSize;
-    _autoScroll = false;
     _markDirty();
   }
 
@@ -144,7 +141,6 @@ class ViewState extends ChangeNotifier {
     _viewStartTime = (focalTime - newWindowSize * focalPointRatio)
         .clamp(0.0, max(0.0, maxTime - newWindowSize).toDouble());
     _viewWindowSize = newWindowSize;
-    _autoScroll = false;
     _markDirty();
   }
 

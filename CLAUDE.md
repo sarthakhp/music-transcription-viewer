@@ -93,7 +93,7 @@ Source of truth: `_handleKeyEvent` in `home_screen_view_controls.dart` (keep `ke
 | Key | Action |
 |-----|--------|
 | `Space` | Play/pause (counts in first when count-in is on) |
-| `Enter` | Seek to start (playhead to 0, keeps playing state) |
+| `Enter` | Seek to start (cycle start when cycle is on; keeps playing state) |
 | `←` / `→` | Seek ±1s (`⌘` held: ±5s) |
 | `↑` / `↓` | Pan the pitch view up/down |
 | `⌘⇧↑` / `⌘⇧↓` | Transpose ±1 semitone |
@@ -102,7 +102,7 @@ Source of truth: `_handleKeyEvent` in `home_screen_view_controls.dart` (keep `ke
 | `0` | Seek to start |
 | `1`-`9` | Seek to 10%-90% of the track |
 | `A` | Toggle auto-scroll |
-| `[` / `]` | Speed down/up one preset |
+| `⇧,` / `⇧.` (`<` / `>`) | Speed down/up one preset |
 | `\` | Reset speed to 1x |
 | `T` | Toggle tanpura drone |
 | Trackpad pinch / `Shift` + pinch | Zoom time / zoom pitch |

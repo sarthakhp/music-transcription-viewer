@@ -73,13 +73,13 @@ It runs in the browser on desktop and phone, and as a macOS app (DMG) that bundl
 | `⌘⇧↑` / `⌘⇧↓` | Transpose up / down 1 semitone |
 | `+` / `-` | Zoom pitch (vertical) in / out |
 | `⇧+` / `⇧-` | Zoom time (horizontal) in / out |
-| `0` or `Enter` | Seek to start |
+| `0` or `Enter` | Seek to start (cycle start when cycle is on) |
 | `C` | Cycle (loop) on / off; drag the yellow bar above the graph to set the region |
 | `I` / `O` | Set cycle start / end at the playhead |
 | `K` | Count-in on / off |
 | `1` to `9` | Seek to 10% to 90% of the track |
 | `A` | Toggle auto-scroll |
-| `[` / `]` | Slow down / speed up one preset |
+| `Shift+,` / `Shift+.` (`<` / `>`) | Slow down / speed up one preset |
 | `\` | Reset speed to 1x |
 | `T` | Toggle the tanpura drone |
 | Trackpad pinch | Zoom time |

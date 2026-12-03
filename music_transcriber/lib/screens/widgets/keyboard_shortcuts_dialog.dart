@@ -36,8 +36,8 @@ const shortcutGroups = <ShortcutGroup>[
   ShortcutGroup('Practice', [
     ('⌘⇧↑', 'Pitch up 1 semitone'),
     ('⌘⇧↓', 'Pitch down 1 semitone'),
-    ('[', 'Slow down'),
-    (']', 'Speed up'),
+    ('⇧ <', 'Slow down'),
+    ('⇧ >', 'Speed up'),
     ('\\', 'Reset speed to 1×'),
     ('T', 'Toggle tanpura drone'),
   ]),

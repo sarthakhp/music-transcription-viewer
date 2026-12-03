@@ -165,10 +165,10 @@ extension _HomeScreenViewControls on _HomeScreenState {
       return KeyEventResult.handled;
     }
 
-    // Enter: back to the start
+    // Enter: back to the start (of the cycle region when cycle is on)
     if (event.logicalKey == LogicalKeyboardKey.enter ||
         event.logicalKey == LogicalKeyboardKey.numpadEnter) {
-      _seekTo(0);
+      _seekTo(_cycle.active ? _cycle.start : 0);
       return KeyEventResult.handled;
     }
 
@@ -256,13 +256,20 @@ extension _HomeScreenViewControls on _HomeScreenState {
       return KeyEventResult.handled;
     }
 
-    if (event.logicalKey == LogicalKeyboardKey.bracketLeft) {
-      _stepSpeed(-1);
-      return KeyEventResult.handled;
-    }
-    if (event.logicalKey == LogicalKeyboardKey.bracketRight) {
-      _stepSpeed(1);
-      return KeyEventResult.handled;
+    // Shift+, ("<") / Shift+. (">"): slower / faster, like YouTube.
+    if (HardwareKeyboard.instance.isShiftPressed &&
+        !HardwareKeyboard.instance.isMetaPressed &&
+        !HardwareKeyboard.instance.isControlPressed) {
+      if (event.logicalKey == LogicalKeyboardKey.comma ||
+          event.logicalKey == LogicalKeyboardKey.less) {
+        _stepSpeed(-1);
+        return KeyEventResult.handled;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.period ||
+          event.logicalKey == LogicalKeyboardKey.greater) {
+        _stepSpeed(1);
+        return KeyEventResult.handled;
+      }
     }
     if (event.logicalKey == LogicalKeyboardKey.backslash) {
       _setSpeed(1.0);
