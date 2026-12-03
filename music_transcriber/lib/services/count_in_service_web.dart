@@ -50,7 +50,7 @@ class CountInService extends ChangeNotifier {
       if (runId != _runId) return false;
 
       final interval =
-          60.0 / ((bpm ?? _fallbackBpm).clamp(30.0, 300.0) * speed.clamp(0.25, 2.0));
+          60.0 / ((bpm ?? _fallbackBpm).clamp(30.0, 300.0) * speed.clamp(0.1, 2.0));
       final start = ctx.currentTime + _leadInSeconds;
 
       final master = _master = ctx.createGain()..connect(ctx.destination);

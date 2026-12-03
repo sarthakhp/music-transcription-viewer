@@ -322,7 +322,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   onChanged: _onSpeedChanged,
                   // Practice tools benefit from slower speeds than the main
                   // viewer's 0.5x floor allows.
-                  presets: const [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+                  presets: const [0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
                 ),
               ],
             ),

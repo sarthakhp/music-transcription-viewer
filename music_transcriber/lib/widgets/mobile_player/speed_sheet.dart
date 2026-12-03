@@ -7,7 +7,7 @@ void showSpeedSheet({
   required BuildContext context,
   required double speed,
   required ValueChanged<double> onChanged,
-  List<double> presets = const [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+  List<double> presets = const [0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
 }) {
   showControlSheet(
     context: context,

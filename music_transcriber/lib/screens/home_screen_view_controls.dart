@@ -126,7 +126,7 @@ extension _HomeScreenViewControls on _HomeScreenState {
 
   // --- Speed ----------------------------------------------------------------
 
-  static const _speedPresets = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+  static const _speedPresets = [0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
 
   void _stepSpeed(int direction) {
     final currentIndex = _speedPresets.indexOf(_playbackSpeed);

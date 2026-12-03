@@ -31,6 +31,7 @@ class MainActivity : FlutterActivity() {
         }
         handleShare(intent)
         AudioPeaksChannel.register(flutterEngine.dartExecutor.binaryMessenger)
+        ExportNotifier.register(this, flutterEngine.dartExecutor.binaryMessenger)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "music_transcriber/system_audio")
             .setMethodCallHandler { call, result ->

@@ -166,6 +166,23 @@ extension _HomeScreenAudio on _HomeScreenState {
 
     _attachMediaSession(appState);
 
+    // Resume where the song was left (view, zoom and cycle are already
+    // restored, so only the audio position and playhead move).
+    final resumeAt = _pendingRestorePosition;
+    _pendingRestorePosition = null;
+    if (resumeAt != null) {
+      _lastTickPosition = resumeAt;
+      _audioService.seekToSeconds(resumeAt);
+      appState.setCurrentTime(resumeAt);
+    }
+
+    // Keep the saved playhead fresh (a crash or kill must not lose it).
+    _positionSaveTimer?.cancel();
+    _positionSaveTimer = Timer.periodic(
+      const Duration(seconds: 4),
+      (_) => _saveCurrentJobSettings(),
+    );
+
     _positionSubscription = _audioService.positionStream.listen((position) {
       if (!mounted) return;
       // When paused/stopped the Ticker is not running, so we update position

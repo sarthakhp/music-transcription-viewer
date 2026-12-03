@@ -437,7 +437,7 @@ class WebAudioPlayer implements PlatformAudioPlayer {
   @override
   Future<void> setSpeed(double speed) async {
     if (_media == null) return;
-    final clamped = speed.clamp(0.25, 2.0);
+    final clamped = speed.clamp(0.1, 2.0);
     _media!.playbackRate = clamped;
   }
 

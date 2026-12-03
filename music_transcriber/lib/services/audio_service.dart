@@ -152,7 +152,7 @@ class AudioService {
   double get speed => _currentSpeed;
 
   Future<void> setSpeed(double speed) async {
-    _currentSpeed = speed.clamp(0.5, 2.0);
+    _currentSpeed = speed.clamp(0.1, 2.0);
     await _player?.setSpeed(_currentSpeed);
   }
 

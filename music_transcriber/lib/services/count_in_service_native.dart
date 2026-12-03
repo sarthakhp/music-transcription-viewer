@@ -47,7 +47,7 @@ class CountInService extends ChangeNotifier {
       await _prepare();
       if (runId != _runId) return false;
       final intervalMs = (60000.0 /
-              ((bpm ?? _fallbackBpm).clamp(30.0, 300.0) * speed.clamp(0.25, 2.0)))
+              ((bpm ?? _fallbackBpm).clamp(30.0, 300.0) * speed.clamp(0.1, 2.0)))
           .round();
       final clock = Stopwatch()..start();
       final first = _leadIn.inMilliseconds;

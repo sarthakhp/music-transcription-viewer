@@ -281,6 +281,8 @@ extension _HomeScreenJobs on _HomeScreenState {
   /// background and applied on top when it arrives.
   void _restoreJobSettings(String jobId) {
     final settings = _userSettings.loadJobSettings(jobId);
+    _pendingRestorePosition =
+        settings.positionSeconds > 0 ? settings.positionSeconds : null;
     _applyJobSettings(settings);
     _syncJobSettingsWithCloud(jobId, hadLocal: _userSettings.hasJobSettings(jobId));
   }

@@ -46,6 +46,8 @@ import '../services/tanpura_service.dart';
 import '../services/media_session/media_session.dart';
 import '../services/library_sync.dart';
 import 'package:go_router/go_router.dart';
+import '../services/export_notifier.dart';
+import 'widgets/export_progress_banner.dart';
 
 part 'home_screen_audio.dart';
 part 'home_screen_count_in.dart';
@@ -83,6 +85,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   final CountInService _countIn = CountInService();
   final CycleState _cycle = CycleState();
   int _lastCountInBeats = 4;
+  double? _pendingRestorePosition; // playhead to resume at once audio is ready
+  Timer? _positionSaveTimer;
   double _lastTickPosition = 0; // for detecting the playhead reaching the cycle end
 
   // Download export state
@@ -283,12 +287,15 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         speed: _playbackSpeed,
         onProgress: (p) {
           if (mounted) setState(() => _exportProgress = p);
+          ExportNotifier.progress('Exporting ${stemLabel}', p);
         },
         startSeconds: regionStart,
         endSeconds: regionEnd,
       );
       downloadBytes(mp3Bytes, filename, 'audio/mpeg');
+      ExportNotifier.finished('$stemLabel exported');
     } catch (e) {
+      ExportNotifier.finished('$stemLabel export', failed: true);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Export failed: $e')),
@@ -302,6 +309,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   void dispose() {
     _librarySync.dispose();
+    _positionSaveTimer?.cancel();
     _saveSettingsTimer?.cancel();
     _settingsSync.flush();
     _settingsSync.dispose();
@@ -364,6 +372,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           cycleEnabled: _cycle.enabled,
           cycleStart: _cycle.start,
           cycleEnd: _cycle.end,
+          positionSeconds: context.read<AppState>().currentTime,
         );
   }
 
@@ -401,6 +410,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   bool _differsIgnoringPlayhead(JobSettings a, JobSettings b) {
     Map<String, dynamic> comparable(JobSettings s) => s.toJson()
       ..remove('viewStartTime')
+      ..remove('positionSeconds')
       ..remove('updatedAtMs');
     return jsonEncode(comparable(a)) != jsonEncode(comparable(b));
   }
@@ -424,6 +434,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   /// Tear the open song down and return to the library. [goHome] also
   /// updates the URL; browser back sets it already, so it passes false.
   void _resetViewer({required bool goHome}) {
+    // Save first: the playhead, view and cycle are cleared below.
+    _saveCurrentJobSettings();
     _stopPlayheadAnimation();
     _mediaSession.detach();
     _audioService.stop();
@@ -435,7 +447,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _countIn.cancel();
     _cycle.clear();
     _saveSettingsTimer?.cancel();
-    _saveCurrentJobSettings();
     _settingsSync.flush();
     _lastSavedSettings = null;
     _viewState.resetZoom();
@@ -600,6 +611,18 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                         ? _buildViewerLayout(context, appState)
                         : _buildUploadLayout(context, appState),
                   ),
+                  if (_isExporting)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        child: ExportProgressBanner(
+                          label: _exportingStem ?? 'audio',
+                          progress: _exportProgress,
+                        ),
+                      ),
+                    ),
                   LoadingOverlay(
                     isVisible: (shell.isLoading && !shell.isReady) || shell.isPreparingAudio,
                     message: shell.isPreparingAudio ? 'Preparing audio files...' : null,

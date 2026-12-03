@@ -5,6 +5,9 @@ import 'dart:convert';
 class JobSettings {
   // View state (zoom/pan)
   final double viewStartTime;
+
+  /// Where the playhead was (seconds), so reopening resumes there.
+  final double positionSeconds;
   final double viewWindowSize;
   final double yZoomScale;
   final double yPanOffset;
@@ -46,6 +49,7 @@ class JobSettings {
 
   const JobSettings({
     this.viewStartTime = 0,
+    this.positionSeconds = 0,
     this.viewWindowSize = 30,
     this.yZoomScale = 1.0,
     this.yPanOffset = 0.0,
@@ -74,6 +78,7 @@ class JobSettings {
   factory JobSettings.fromJson(Map<String, dynamic> json) {
     return JobSettings(
       viewStartTime: (json['viewStartTime'] as num?)?.toDouble() ?? 0,
+      positionSeconds: (json['positionSeconds'] as num?)?.toDouble() ?? 0,
       viewWindowSize: (json['viewWindowSize'] as num?)?.toDouble() ?? 30,
       yZoomScale: (json['yZoomScale'] as num?)?.toDouble() ?? 1.0,
       yPanOffset: (json['yPanOffset'] as num?)?.toDouble() ?? 0.0,
@@ -103,6 +108,7 @@ class JobSettings {
   Map<String, dynamic> toJson() {
     return {
       'viewStartTime': viewStartTime,
+      'positionSeconds': positionSeconds,
       'viewWindowSize': viewWindowSize,
       'yZoomScale': yZoomScale,
       'yPanOffset': yPanOffset,
@@ -132,6 +138,7 @@ class JobSettings {
   /// ([vocalDetail], [referenceFrequency], [track]) can only be set, not cleared.
   JobSettings copyWith({
     double? viewStartTime,
+    double? positionSeconds,
     double? viewWindowSize,
     double? yZoomScale,
     double? yPanOffset,
@@ -157,6 +164,7 @@ class JobSettings {
   }) {
     return JobSettings(
       viewStartTime: viewStartTime ?? this.viewStartTime,
+      positionSeconds: positionSeconds ?? this.positionSeconds,
       viewWindowSize: viewWindowSize ?? this.viewWindowSize,
       yZoomScale: yZoomScale ?? this.yZoomScale,
       yPanOffset: yPanOffset ?? this.yPanOffset,
