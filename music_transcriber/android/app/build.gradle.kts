@@ -35,10 +35,11 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+            // Code and resource shrinking stay OFF. With them on, R8 renamed
+            // plugin methods (shared_preferences crashed with NoSuchMethodError
+            // and audio_service lost its icons). The cost is a few MB.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
