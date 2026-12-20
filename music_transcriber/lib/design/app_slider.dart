@@ -64,12 +64,14 @@ class _AppSliderState extends State<AppSlider> {
     _last = null;
   }
 
-  void _nudge(int dir) {
-    final step = widget.divisions != null
-        ? (widget.max - widget.min) / widget.divisions!
-        : (widget.max - widget.min) / 20;
-    widget.onChanged((widget.value + dir * step).clamp(widget.min, widget.max));
-  }
+  double get _step => widget.divisions != null
+      ? (widget.max - widget.min) / widget.divisions!
+      : (widget.max - widget.min) / 20;
+
+  void _nudge(int dir) =>
+      widget.onChanged((widget.value + dir * _step).clamp(widget.min, widget.max));
+
+  String _spoken(double v) => v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2);
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +79,9 @@ class _AppSliderState extends State<AppSlider> {
     return Semantics(
       slider: true,
       label: widget.semanticLabel,
-      value: widget.value.toStringAsFixed(2),
+      value: _spoken(widget.value),
+      increasedValue: _spoken((widget.value + _step).clamp(widget.min, widget.max)),
+      decreasedValue: _spoken((widget.value - _step).clamp(widget.min, widget.max)),
       onIncrease: () => _nudge(1),
       onDecrease: () => _nudge(-1),
       child: GestureDetector(

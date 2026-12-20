@@ -33,6 +33,9 @@ void main() {
 
   group('InstrumentPicker', () {
     Future<Set<String>> pumpPicker(WidgetTester tester, {Set<String> start = const {}}) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
       var selected = {...start};
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
@@ -58,7 +61,7 @@ void main() {
     testWidgets('search narrows the list and ticking summarises the choice', (tester) async {
       await pumpPicker(tester);
       await tester.tap(find.text('Instruments'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'bansuri');
       await tester.pump();
 
@@ -67,10 +70,10 @@ void main() {
 
       await tester.tap(find.text('Flute / bansuri'));
       await tester.pump();
-      expect(find.textContaining('Looking only for: Flute / bansuri'), findsOneWidget);
-      expect(find.text('Clear all (1 chosen)'), findsOneWidget);
+      expect(find.text('Flute / bansuri'), findsWidgets);
+      expect(find.text('Clear all (1)'), findsOneWidget);
 
-      await tester.tap(find.text('Clear all (1 chosen)'));
+      await tester.tap(find.text('Clear all (1)'));
       await tester.pump();
       expect(find.text('Automatic'), findsOneWidget);
     });
@@ -78,7 +81,7 @@ void main() {
     testWidgets('a search with no match says so', (tester) async {
       await pumpPicker(tester);
       await tester.tap(find.text('Instruments'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'zzzz');
       await tester.pump();
       expect(find.textContaining('Nothing matches'), findsOneWidget);

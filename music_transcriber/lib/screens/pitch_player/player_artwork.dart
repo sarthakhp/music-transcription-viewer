@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../../design/app_colors.dart';
+import '../../design/app_colors.dart';
 
 /// Square cover: the video thumbnail, or a tonal gradient with a music icon.
-class QpArtwork extends StatelessWidget {
+class PlayerArtwork extends StatelessWidget {
   final String? imageUrl;
   final double size;
-  const QpArtwork({super.key, required this.imageUrl, required this.size});
+  const PlayerArtwork({super.key, required this.imageUrl, required this.size});
 
   @override
   Widget build(BuildContext context) {

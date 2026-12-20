@@ -1,4 +1,6 @@
+import 'package:music_transcriber/design/app_pill.dart';
 import 'package:flutter/material.dart';
+import 'package:music_transcriber/design/app_pill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:music_transcriber/models/audio_content_type.dart';
 import 'package:music_transcriber/models/job.dart';
@@ -40,7 +42,7 @@ void main() {
   testWidgets('starts from the song\'s own type and says the old song stays', (tester) async {
     await _open(tester, _job(AudioContentType.instrumental, const []));
     expect(find.textContaining('stays as it is'), findsOneWidget);
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Music only')).selected, isTrue);
+    expect(tester.widget<AppPill>(find.widgetWithText(AppPill, 'Music only')).active, isTrue);
   });
 
   testWidgets('changing the type and confirming returns the new choice', (tester) async {
@@ -55,7 +57,7 @@ void main() {
     ));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Song'));
+    await tester.tap(find.widgetWithText(AppPill, 'Song'));
     await tester.pump();
     await tester.tap(find.text('Process again').last);
     await tester.pumpAndSettle();
@@ -75,7 +77,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('Instruments'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Voice only'));
+    await tester.tap(find.widgetWithText(AppPill, 'Voice only'));
     await tester.pump();
     expect(find.text('Instruments'), findsNothing);
     await tester.tap(find.text('Process again').last);

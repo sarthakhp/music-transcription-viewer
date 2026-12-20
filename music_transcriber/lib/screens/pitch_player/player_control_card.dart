@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import '../../../design/app_colors.dart';
-import '../../../design/app_icon_button.dart';
-import '../../../design/app_pill.dart';
-import '../../../design/app_slider.dart';
+import '../../design/app_colors.dart';
+import '../../design/app_icon_button.dart';
+import '../../design/app_pill.dart';
+import '../../design/app_slider.dart';
 
 /// Content of one pitch/speed card (put inside AppGroupCard): label + readout + reset, then
 /// a - button, the slider and a + button.
-class QpControlCard extends StatelessWidget {
+class PlayerControlCard extends StatelessWidget {
   final String label, value, unit, resetLabel, minusLabel, plusLabel;
   final bool changed;
   final AppSlider slider;
   final VoidCallback onReset, onMinus, onPlus;
   final Widget? footer;
 
-  const QpControlCard({
+  const PlayerControlCard({
     super.key,
     required this.label,
     required this.value,
@@ -34,20 +34,30 @@ class QpControlCard extends StatelessWidget {
     final c = AppColors.of(context);
     return Column(children: [
         Row(children: [
-          Text(label,
-              style: TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w500, color: c.muted)),
-          const SizedBox(width: 8),
-          Text(value,
-              style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: tabularFigures,
-                  color: changed ? c.accent : c.text)),
-          if (unit.isNotEmpty)
-            Text(' $unit',
-                style: TextStyle(fontSize: 13, color: c.muted)),
-          const Spacer(),
+          Expanded(
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 8,
+              children: [
+                Text(label,
+                    style: TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w500, color: c.muted)),
+                Text.rich(TextSpan(children: [
+                  TextSpan(
+                      text: value,
+                      style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: tabularFigures,
+                          color: changed ? c.accent : c.text)),
+                  if (unit.isNotEmpty)
+                    TextSpan(
+                        text: ' $unit',
+                        style: TextStyle(fontSize: 13, color: c.muted)),
+                ])),
+              ],
+            ),
+          ),
           AppPill(
             label: 'Reset',
             icon: Icons.restart_alt_rounded,

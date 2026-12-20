@@ -9,8 +9,11 @@ import '../services/platform_audio_player.dart'
     if (dart.library.js_interop) '../services/platform_audio_player_web.dart'
     as platform;
 import '../utils/download_helper.dart';
-import '../widgets/audio_controls/speed_control.dart';
-import '../widgets/audio_controls/transpose_control.dart';
+import '../design/app_colors.dart';
+import '../design/app_pill.dart';
+import '../design/app_top_bar.dart';
+import 'pitch_player/pitch_player_view.dart';
+import 'widgets/upload_shared/source_tiles.dart';
 
 /// Fully client-side practice tool: upload any audio or video file, play it
 /// back with pitch transpose + speed control, and export the modified audio
@@ -193,186 +196,125 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
   }
 
-  String _formatDuration(Duration d) {
-    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
-
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Practice Mode')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: _fileBytes == null ? _buildUpload(context) : _buildPlayer(context),
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: Column(children: [
+          AppTopBar(
+              title: 'Practice mode',
+              onBack: () => Navigator.of(context).maybePop()),
+          Expanded(
+            child: _player == null ? _buildUpload(context) : _buildPlayer(context),
           ),
-        ),
+        ]),
       ),
     );
   }
 
   Widget _buildUpload(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.graphic_eq_rounded, size: 48, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(height: 16),
-        Text(
-          'Upload any audio or video file to practice with — transpose the '
-          'key, change the speed, and export the audio. Everything runs in '
-          'your browser; nothing is uploaded anywhere.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium,
+    final c = AppColors.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(
+              'Pick any audio or video file to change its key or speed. '
+              'Nothing is uploaded and no transcription is needed.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, height: 1.4, color: c.muted),
+            ),
+            const SizedBox(height: 20),
+            PickArea(
+              icon: Icons.upload_file_rounded,
+              label: _isLoadingFile ? 'Loading...' : 'Choose an audio or video file',
+              hint: 'Tap to browse',
+              enabled: !_isLoadingFile,
+              onTap: _pickFile,
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 16),
+              Text(_error!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ],
+          ]),
         ),
-        const SizedBox(height: 24),
-        FilledButton.icon(
-          onPressed: _isLoadingFile ? null : _pickFile,
-          icon: _isLoadingFile
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.upload_file_rounded),
-          label: Text(_isLoadingFile ? 'Loading…' : 'Choose file'),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: 16),
-          Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        ],
-      ],
+      ),
     );
   }
 
   Widget _buildPlayer(BuildContext context) {
-    final theme = Theme.of(context);
-    final duration = _duration ?? Duration.zero;
-    final maxMs = duration.inMilliseconds.clamp(1, double.maxFinite.toInt()).toDouble();
-    final positionMs = _position.inMilliseconds.clamp(0, maxMs.toInt()).toDouble();
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          _fileName ?? '',
-          style: theme.textTheme.titleMedium,
-          overflow: TextOverflow.ellipsis,
-        ),
-        if (_player?.videoViewType != null) ...[
-          const SizedBox(height: 16),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: HtmlElementView(viewType: _player!.videoViewType!),
+    final c = AppColors.of(context);
+    final viewType = _player?.videoViewType;
+    return PitchPlayerView(
+      title: _fileName ?? '',
+      media: viewType == null
+          ? null
+          : AspectRatio(
+              aspectRatio: 16 / 9,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: HtmlElementView(viewType: viewType),
+              ),
             ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        Slider(
-          value: positionMs,
-          max: maxMs,
-          onChanged: (v) => setState(() => _position = Duration(milliseconds: v.round())),
-          onChangeEnd: (v) => _seek(Duration(milliseconds: v.round())),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(_formatDuration(_position), style: theme.textTheme.bodySmall),
-              Text(_formatDuration(duration), style: theme.textTheme.bodySmall),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        IconButton.filled(
-          iconSize: 32,
-          onPressed: _togglePlay,
-          icon: Icon(_isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
-        ),
-        const SizedBox(height: 24),
-        Wrap(
-          spacing: 32,
-          runSpacing: 16,
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            TransposeControl(amount: _semitones, onChanged: _onTransposeChanged),
-            // TransposeControl has a "Key" label above its row, which makes
-            // it taller than SpeedControl on its own — give SpeedControl a
-            // matching label so both stepper rows land on the same line.
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Speed',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                    fontSize: 10,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                SpeedControl(
-                  speed: _speed,
-                  onChanged: _onSpeedChanged,
-                  // Practice tools benefit from slower speeds than the main
-                  // viewer's 0.5x floor allows.
-                  presets: const [0.1, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
-                ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
+      position: _position,
+      duration: _duration ?? Duration.zero,
+      playing: _isPlaying,
+      semitones: _semitones,
+      speed: _speed,
+      minSpeed: 0.1,
+      maxSpeed: 2.0,
+      speedPresets: const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+      onPlayPause: _togglePlay,
+      onSeek: _seek,
+      onSemitones: _onTransposeChanged,
+      onSpeed: _onSpeedChanged,
+      footer: Column(children: [
         FilledButton.icon(
           onPressed: _isExporting ? null : _download,
           icon: _isExporting
-              ? SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    value: _exportProgress,
-                  ),
-                )
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.download_rounded),
-          label: Text(
-            _isExporting
-                ? 'Exporting… ${(_exportProgress * 100).round()}%'
-                : 'Download MP3',
+          label: Text(_isExporting
+              ? 'Exporting ${(_exportProgress * 100).round()}%'
+              : 'Download MP3'),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            shape: const StadiumBorder(),
+            backgroundColor: c.accent,
+            foregroundColor: c.onAccent,
           ),
         ),
         if (_isExporting) ...[
           const SizedBox(height: 8),
-          SizedBox(
-            width: 200,
-            child: LinearProgressIndicator(value: _exportProgress),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Encoding takes roughly as long as the track itself — '
-            'feel free to wait it out.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-            ),
-            textAlign: TextAlign.center,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(minHeight: 8, value: _exportProgress),
           ),
         ],
-        const SizedBox(height: 12),
-        TextButton(
-          onPressed: _isLoadingFile ? null : _pickFile,
-          child: const Text('Choose a different file'),
-        ),
         if (_error != null) ...[
-          const SizedBox(height: 12),
-          Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+          const SizedBox(height: 8),
+          Text(_error!,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
         ],
-      ],
+        const SizedBox(height: 8),
+        AppPill(
+          label: 'Choose a different file',
+          icon: Icons.folder_open_rounded,
+          semanticLabel: 'Choose a different file',
+          active: true,
+          onTap: _isLoadingFile ? null : _pickFile,
+        ),
+      ]),
     );
   }
 }
