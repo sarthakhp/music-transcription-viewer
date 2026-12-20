@@ -9,8 +9,12 @@ import 'services/share_intake/share_intake.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  ShareIntake.instance.start();
   runApp(const MyApp());
+  ShareIntake.instance.onPlayLink = (url) async {
+    await WidgetsBinding.instance.endOfFrame;
+    appRouter.push('/play?url=${Uri.encodeQueryComponent(url)}');
+  };
+  ShareIntake.instance.start();
 }
 
 class MyApp extends StatelessWidget {

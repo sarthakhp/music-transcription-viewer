@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
 import '../phone_audio/selected_audio.dart';
+import '../quick_play/youtube_resolver.dart';
 import 'shared_item.dart';
 
 /// Receives what other apps share to this one ("Share to Music Transcriber").
@@ -20,6 +21,9 @@ class ShareIntake {
   bool _started = false;
 
   Stream<SharedItem> get items => _controller.stream;
+
+  /// Called with a YouTube link that was shared in; the app opens quick play.
+  void Function(String url)? onPlayLink;
 
   Future<void> start() async {
     if (_started) return;
@@ -44,6 +48,12 @@ class ShareIntake {
   void _deliver(Object? arguments) {
     final item = _parse(arguments);
     if (item == null) return;
+    if (item is SharedLink &&
+        onPlayLink != null &&
+        YoutubeResolver.isYoutube(Uri.parse(item.url))) {
+      onPlayLink!(item.url);
+      return;
+    }
     if (_controller.hasListener) {
       _controller.add(item);
     } else {
