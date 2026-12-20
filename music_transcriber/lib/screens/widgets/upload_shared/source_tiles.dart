@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../design/app_colors.dart';
+import '../../../design/app_icon_button.dart';
 import 'source_selector.dart';
 
-/// The starting point of adding a song: three big, obvious ways in. Choosing
-/// one opens just that step, so nothing else is on screen until it is needed.
+/// The three ways to start: pick a file, record, paste a link.
 class SourceTiles extends StatelessWidget {
   final bool enabled;
   final ValueChanged<UploadSource> onPick;
@@ -23,22 +24,30 @@ class SourceTiles extends StatelessWidget {
   }
 
   Widget _tile(BuildContext context, UploadSource source, IconData icon, String label) {
-    final colors = Theme.of(context).colorScheme;
+    final c = AppColors.of(context);
     return Expanded(
-      child: Material(
-        color: colors.primaryContainer.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: enabled ? () => onPick(source) : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 18),
-            child: Column(
-              children: [
-                Icon(icon, size: 28, color: colors.primary),
+      child: Semantics(
+        button: true,
+        label: label,
+        enabled: enabled,
+        child: Material(
+          color: c.soft,
+          borderRadius: BorderRadius.circular(24),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: enabled ? () => onPick(source) : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 4),
+              child: Column(children: [
+                Icon(icon, size: 30, color: c.accent),
                 const SizedBox(height: 8),
-                Text(label, style: Theme.of(context).textTheme.labelLarge),
-              ],
+                Text(label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: c.onSoft)),
+              ]),
             ),
           ),
         ),
@@ -47,26 +56,99 @@ class SourceTiles extends StatelessWidget {
   }
 }
 
-/// Top of the "add this song" step: where it comes from, and a way back.
+/// Top of the "add song" step: a way back to the three tiles, and the
+/// File / Record / Link tabs to switch source.
 class ComposeHeader extends StatelessWidget {
-  final String title;
+  final UploadSource selected;
   final bool enabled;
   final VoidCallback onBack;
+  final ValueChanged<UploadSource> onSwitch;
 
-  const ComposeHeader({super.key, required this.title, required this.enabled, required this.onBack});
+  const ComposeHeader({
+    super.key,
+    required this.selected,
+    required this.enabled,
+    required this.onBack,
+    required this.onSwitch,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: enabled ? onBack : null,
-          visualDensity: VisualDensity.compact,
+    final c = AppColors.of(context);
+    return Row(children: [
+      AppIconButton(
+        icon: Icons.arrow_back_rounded,
+        label: 'Back',
+        size: 40,
+        background: c.surface,
+        foreground: c.text,
+        onPressed: enabled ? onBack : null,
+      ),
+      const SizedBox(width: 4),
+      Expanded(
+        child: SourceSelector(selected: selected, enabled: enabled, onChanged: onSwitch),
+      ),
+    ]);
+  }
+}
+
+/// Big inviting tinted area for choosing a file.
+class PickArea extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String? hint;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const PickArea({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.enabled,
+    required this.onTap,
+    this.hint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      enabled: enabled,
+      child: Material(
+        color: c.soft.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: enabled ? onTap : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 120),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(icon, size: 32, color: c.accent),
+                  const SizedBox(height: 8),
+                  Text(label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: c.onSoft)),
+                  if (hint != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(hint!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12.5, color: c.muted)),
+                    ),
+                ]),
+              ),
+            ),
+          ),
         ),
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
-      ],
+      ),
     );
   }
 }

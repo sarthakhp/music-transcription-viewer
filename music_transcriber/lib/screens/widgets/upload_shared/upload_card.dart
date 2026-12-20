@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../services/cloud_upload/cloud_upload.dart';
-import 'account_bar.dart';
+import '../../../design/app_colors.dart';
 import 'submission_list.dart';
 
 /// The frame both upload panels share: a title, a Google sign-in (or, once
@@ -39,7 +39,10 @@ class UploadCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    final c = AppColors.of(context);
+    return Container(
+      decoration: BoxDecoration(
+          color: c.card, borderRadius: BorderRadius.circular(28)),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -61,17 +64,13 @@ class UploadCard extends StatelessWidget {
             if (error != null) _message(error!, theme.colorScheme.error),
             if (warning != null) _message(warning!, theme.colorScheme.tertiary),
             if (submissions.isNotEmpty) ...[
-              const Divider(height: 28),
+              const SizedBox(height: 20),
               SubmissionList(
                 items: submissions,
                 onOpen: onOpenJob,
                 onDismiss: onDismissSubmission,
                 titleForJob: titleForJob,
               ),
-            ],
-            if (email != null) ...[
-              const SizedBox(height: 4),
-              AccountBar(email: email!, enabled: !busy, onSignOut: onSignOut),
             ],
           ],
         ),

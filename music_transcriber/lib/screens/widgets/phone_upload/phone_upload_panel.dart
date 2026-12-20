@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../utils/friendly_error.dart';
 import '../../../models/audio_content_type.dart';
+import '../../../services/cloud_upload/account_state.dart';
 import '../../../services/cloud_upload/upload_queue.dart';
 import '../../../services/phone_audio/audio_draft.dart';
 import '../../../services/phone_audio/phone_file_picker.dart';
@@ -53,7 +54,7 @@ class _PhoneUploadPanelState extends State<PhoneUploadPanel> with BusyGuard {
   final AudioDraft _draft = AudioDraft();
   final TextEditingController _url = TextEditingController();
 
-  String? _email;
+  String? get _email => AccountState.instance.email;
   /// Null while idle (just the three ways to start); set once one is chosen.
   UploadSource? _source;
   RecordSource _recordSource = RecordSource.microphone;
@@ -66,6 +67,7 @@ class _PhoneUploadPanelState extends State<PhoneUploadPanel> with BusyGuard {
   void initState() {
     super.initState();
     _tracker.addListener(_rebuild);
+    AccountState.instance.addListener(_rebuild);
     _finishedSub = UploadQueue.instance.jobFinished.listen((_) => widget.onLibraryChanged());
     _recording.addListener(_rebuild);
     _draft.addListener(_rebuild);
@@ -84,6 +86,7 @@ class _PhoneUploadPanelState extends State<PhoneUploadPanel> with BusyGuard {
     _shareSub?.cancel();
     _finishedSub?.cancel();
     _tracker.removeListener(_rebuild);
+    AccountState.instance.removeListener(_rebuild);
     _recording.dispose();
     _draft.dispose();
     _url.dispose();
@@ -97,7 +100,7 @@ class _PhoneUploadPanelState extends State<PhoneUploadPanel> with BusyGuard {
   Future<void> _restoreSession() async {
     try {
       final email = await _cloud.signedInEmail();
-      if (mounted) setState(() => _email = email);
+      AccountState.instance.set(email);
       await UploadQueue.instance.restore();
     } catch (e) {
       if (mounted) setState(() => error = explainError(e, during: 'check your sign-in').message);
@@ -131,12 +134,12 @@ class _PhoneUploadPanelState extends State<PhoneUploadPanel> with BusyGuard {
 
   Future<void> _signIn() => guarded('sign in', () async {
         final email = await _cloud.signIn();
-        if (mounted) setState(() => _email = email);
+        AccountState.instance.set(email);
       });
 
   Future<void> _signOut() async {
     await _cloud.signOut();
-    if (mounted) setState(() => _email = null);
+    AccountState.instance.set(null);
   }
 
   // --- Sources ---------------------------------------------------------------
@@ -260,9 +263,10 @@ class _PhoneUploadPanelState extends State<PhoneUploadPanel> with BusyGuard {
     }
     return [
       ComposeHeader(
-        title: _sourceTitle(source),
+        selected: source,
         enabled: !(busy || _recording.isRecording),
         onBack: _cancelCompose,
+        onSwitch: _switchTo,
       ),
       const SizedBox(height: 8),
       _sourceBody(source),
@@ -286,11 +290,6 @@ class _PhoneUploadPanelState extends State<PhoneUploadPanel> with BusyGuard {
     ];
   }
 
-  String _sourceTitle(UploadSource source) => switch (source) {
-        UploadSource.file => 'Upload a file',
-        UploadSource.record => 'Record',
-        UploadSource.link => 'Paste a link',
-      };
 
   Future<void> _start(UploadSource source) async {
     setState(() {
@@ -302,6 +301,12 @@ class _PhoneUploadPanelState extends State<PhoneUploadPanel> with BusyGuard {
     await _pickFile();
     // Backed out of the picker: nothing chosen, so go back to the start.
     if (mounted && !_draft.hasAudio) setState(() => _source = null);
+  }
+
+  Future<void> _switchTo(UploadSource source) async {
+    if (source == _source) return;
+    await _cancelCompose();
+    await _start(source);
   }
 
   Future<void> _cancelCompose() async {
@@ -321,10 +326,12 @@ class _PhoneUploadPanelState extends State<PhoneUploadPanel> with BusyGuard {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            OutlinedButton.icon(
-              onPressed: busy ? null : _pickFile,
-              icon: const Icon(Icons.folder_open_rounded),
-              label: Text(_draft.hasAudio ? 'Choose a different file' : 'Choose an audio file'),
+            PickArea(
+              icon: Icons.folder_open_rounded,
+              enabled: !busy,
+              onTap: _pickFile,
+              label: _draft.hasAudio ? 'Choose a different file' : 'Choose an audio file',
+              hint: 'Tap to browse',
             ),
             _review(),
           ],

@@ -12,6 +12,9 @@ import 'phone_upload/phone_upload_panel.dart';
 import 'web_upload/web_upload_panel.dart';
 import 'upload_section.dart';
 import 'active_jobs_banner.dart';
+import 'home_top_bar.dart';
+import '../../design/app_colors.dart';
+import '../../design/app_pill.dart';
 
 /// Upload layout widget with responsive design
 class UploadLayout extends StatelessWidget {
@@ -79,25 +82,13 @@ class UploadLayout extends StatelessWidget {
 
     return Stack(
       children: [
-        // Subtle gradient background
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0, -0.5),
-                radius: 1.5,
-                colors: [
-                  colorScheme.primary.withValues(alpha: isDark ? 0.08 : 0.05),
-                  Colors.transparent,
-                ],
-              ),
-            ),
-          ),
-        ),
-
         // Content
         Padding(
-          padding: EdgeInsets.all(outerPadding),
+          padding: EdgeInsets.fromLTRB(
+              outerPadding,
+              MediaQuery.paddingOf(context).top + HomeTopBar.height,
+              outerPadding,
+              outerPadding + 16),
           child: isWide
               ? (appState.isProcessing || appState.isUploading)
                   // During processing: full-width left panel, no job list
@@ -115,7 +106,8 @@ class UploadLayout extends StatelessWidget {
                     // Left side - Upload section
                     Expanded(
                       flex: 2,
-                      child: Center(
+                      child: Align(
+                        alignment: Alignment.topCenter,
                         child: SingleChildScrollView(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 800),
@@ -339,34 +331,37 @@ class UploadLayout extends StatelessWidget {
   /// Entry point for the fully client-side, backend-free Practice Mode —
   /// shown regardless of local/remote mode, since it needs neither.
   Widget _practiceModeCard(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Just want to practice?', style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Text(
-              'Upload any audio or video file to transpose its key or change '
-              'its speed, entirely in your browser — no transcription needed.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
+    final c = AppColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: c.soft.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Just want to practice?',
+              style: TextStyle(
+                  fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
+          const SizedBox(height: 6),
+          Text(
+            'Change the key or speed of any audio or video file right here. '
+            'No transcription needed.',
+            style: TextStyle(fontSize: 14, height: 1.35, color: c.muted),
+          ),
+          const SizedBox(height: 14),
+          AppPill(
+            label: 'Open Practice Mode',
+            icon: Icons.tune_rounded,
+            semanticLabel: 'Open Practice Mode',
+            active: true,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PracticeScreen()),
             ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PracticeScreen()),
-              ),
-              icon: const Icon(Icons.tune_rounded),
-              label: const Text('Open Practice Mode'),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

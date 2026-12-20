@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'theme/app_palette.dart';
+import 'design/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'providers/app_state.dart';
 import 'providers/theme_provider.dart';
@@ -51,6 +52,12 @@ class MyApp extends StatelessWidget {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: palette.seedColor,
       brightness: Brightness.light,
+    ).copyWith(
+      primary: AppColors.light.accent,
+      onPrimary: AppColors.light.onAccent,
+      primaryContainer: AppColors.light.soft,
+      onPrimaryContainer: AppColors.light.onSoft,
+      surface: AppColors.light.card,
     );
 
     return ThemeData(
@@ -71,7 +78,7 @@ class MyApp extends StatelessWidget {
         color: palette.cardBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: colorScheme.outlineVariant),
+          side: BorderSide.none,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -90,6 +97,12 @@ class MyApp extends StatelessWidget {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: palette.seedColor,
       brightness: Brightness.dark,
+    ).copyWith(
+      primary: AppColors.dark.accent,
+      onPrimary: AppColors.dark.onAccent,
+      primaryContainer: AppColors.dark.soft,
+      onPrimaryContainer: AppColors.dark.onSoft,
+      surface: AppColors.dark.card,
     );
 
     return ThemeData(
@@ -110,7 +123,7 @@ class MyApp extends StatelessWidget {
         color: palette.cardBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3)),
+          side: BorderSide.none,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(

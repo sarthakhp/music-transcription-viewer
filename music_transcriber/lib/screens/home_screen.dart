@@ -48,6 +48,7 @@ import '../services/library_sync.dart';
 import 'package:go_router/go_router.dart';
 import '../services/export_notifier.dart';
 import 'widgets/export_progress_banner.dart';
+import 'widgets/home_top_bar.dart';
 
 part 'home_screen_audio.dart';
 part 'home_screen_count_in.dart';
@@ -488,7 +489,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           child: GestureDetector(
             onTap: () => _focusNode.requestFocus(),
             child: Scaffold(
-              appBar: isPhoneViewer
+              appBar: !shell.isReady
+                  ? null
+                  : isPhoneViewer
                   ? PhoneViewerAppBar(
                       appState: appState,
                       compactHeight: layout == ViewerLayout.phoneLandscape,
@@ -606,11 +609,26 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               ),
               body: Stack(
                 children: [
-                  SafeArea(
-                    child: shell.isReady
-                        ? _buildViewerLayout(context, appState)
-                        : _buildUploadLayout(context, appState),
-                  ),
+                  if (shell.isReady)
+                    SafeArea(child: _buildViewerLayout(context, appState))
+                  else ...[
+                    SafeArea(
+                        top: false,
+                        child: _buildUploadLayout(context, appState)),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        bottom: false,
+                        child: HomeTopBar(onCycleTheme: () {
+                          final themeProvider = context.read<ThemeProvider>();
+                          themeProvider.cycleThemeMode();
+                          _userSettings.saveThemeMode(themeProvider.themeMode);
+                        }),
+                      ),
+                    ),
+                  ],
                   if (_isExporting)
                     Positioned(
                       top: 0,

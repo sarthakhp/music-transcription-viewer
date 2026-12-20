@@ -4,7 +4,7 @@ import '../../../utils/friendly_error.dart';
 import '../../../models/audio_content_type.dart';
 import '../../../services/audio_recorder_service.dart';
 import '../../../services/clip/web_clip_draft.dart';
-import '../../../services/cloud_upload/cloud_upload.dart';
+import '../../../services/cloud_upload/account_state.dart';
 import '../../../services/cloud_upload/upload_queue.dart';
 import '../../../utils/audio_mime.dart';
 import '../../../utils/web_file_picker.dart';
@@ -14,6 +14,7 @@ import '../upload_shared/clip_review.dart';
 import '../upload_shared/instrument_picker.dart';
 import '../upload_shared/link_field.dart';
 import '../upload_shared/source_selector.dart';
+import '../upload_shared/source_tiles.dart';
 import '../upload_shared/upload_card.dart';
 import '../upload_shared/upload_submit.dart';
 import 'web_record_controls.dart';
@@ -52,7 +53,7 @@ class _WebUploadPanelState extends State<WebUploadPanel> with BusyGuard {
   Timer? _clock;
   Duration _elapsed = Duration.zero;
 
-  String? _email;
+  String? get _email => AccountState.instance.email;
   UploadSource _source = UploadSource.file;
   AudioContentType _audioType = AudioContentType.mixed;
   Set<String> _instruments = {};
@@ -61,6 +62,7 @@ class _WebUploadPanelState extends State<WebUploadPanel> with BusyGuard {
   void initState() {
     super.initState();
     _tracker.addListener(_rebuild);
+    AccountState.instance.addListener(_rebuild);
     _finishedSub = UploadQueue.instance.jobFinished.listen((_) => widget.onLibraryChanged());
     _draft.addListener(_rebuild);
     _url.addListener(_rebuild);
@@ -73,6 +75,7 @@ class _WebUploadPanelState extends State<WebUploadPanel> with BusyGuard {
     if (_recorder.isRecording) _recorder.cancel();
     _finishedSub?.cancel();
     _tracker.removeListener(_rebuild);
+    AccountState.instance.removeListener(_rebuild);
     _draft.dispose();
     _url.dispose();
     super.dispose();
@@ -85,7 +88,7 @@ class _WebUploadPanelState extends State<WebUploadPanel> with BusyGuard {
   Future<void> _restoreSession() async {
     try {
       final email = await _cloud.signedInEmail();
-      if (mounted) setState(() => _email = email);
+      AccountState.instance.set(email);
       await UploadQueue.instance.restore();
     } catch (e) {
       if (mounted) setState(() => error = explainError(e, during: 'check your sign-in').message);
@@ -96,12 +99,12 @@ class _WebUploadPanelState extends State<WebUploadPanel> with BusyGuard {
 
   Future<void> _signIn() => guarded('sign in', () async {
         final email = await _cloud.signIn();
-        if (mounted) setState(() => _email = email);
+        AccountState.instance.set(email);
       });
 
   Future<void> _signOut() async {
     await _cloud.signOut();
-    if (mounted) setState(() => _email = null);
+    AccountState.instance.set(null);
   }
 
   // --- Sources ---------------------------------------------------------------
@@ -248,10 +251,12 @@ class _WebUploadPanelState extends State<WebUploadPanel> with BusyGuard {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            OutlinedButton.icon(
-              onPressed: busy ? null : _pickFile,
-              icon: const Icon(Icons.folder_open_rounded),
-              label: Text(_draft.hasClip ? 'Choose a different file' : 'Choose an audio file'),
+            PickArea(
+              icon: Icons.folder_open_rounded,
+              enabled: !busy,
+              onTap: _pickFile,
+              label: _draft.hasClip ? 'Choose a different file' : 'Choose an audio file',
+              hint: 'Tap to browse',
             ),
             _review(),
           ],

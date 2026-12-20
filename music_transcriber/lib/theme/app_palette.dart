@@ -60,22 +60,22 @@ class AppPalette {
 
 const darkPalette = AppPalette(
   brightness:       Brightness.dark,
-  seedColor:        Color(0xFF14B8A6),
-  scaffoldBg:       Color(0xFF000000),
-  appBarBg:         Color(0xFF000000),
-  cardBg:           Color(0xFF000000),
-  graphBg:          Color(0xFF111413),
+  seedColor:        Color(0xFF7B9BFF),
+  scaffoldBg:       Color(0xFF0E1117),
+  appBarBg:         Color(0xFF0E1117),
+  cardBg:           Color(0xFF181C26),
+  graphBg:          Color(0xFF131722),
   tonicTint:        Color(0xFF6699CC),
-  tooltipBg:        Color(0xFF262C2B),
+  tooltipBg:        Color(0xFF232938),
   playheadColor:    Color(0xFFEF4444),
   bassColor:        Color(0xFFFF6B35),
   otherColor:       Color(0xFF48BFE3),
   bassHighlightColor: Color(0xFFFF3300),
   otherHighlightColor: Color(0xFF0066CC),
   vocalHighlightColor: Color(0xFFFF9800), // Bright orange for vocal highlights
-  hoverRowBg: Color(0x2614B8A6), // Teal at 15% opacity (more visible)
-  hoverLabelColor: Color(0xFF5EEAD4), // Light teal for dark theme
-  hoverLabelBg: Color(0x4D14B8A6), // Teal at 30% opacity (more visible)
+  hoverRowBg: Color(0x267B9BFF),
+  hoverLabelColor: Color(0xFFB9CAFF),
+  hoverLabelBg: Color(0x4D7B9BFF),
   sargamShuddhColor: Color(0xFFE0E0E0),
   sargamShuddhBg:    Color(0x22FFFFFF),
   sargamKomalColor:  Color(0xFF90CAF9),
@@ -85,11 +85,11 @@ const darkPalette = AppPalette(
 
 const minimalistPalette = AppPalette(
   brightness:       Brightness.light,
-  seedColor:        Color(0xFF64748B),
-  scaffoldBg:       Color(0xFFF8FAFC),
-  appBarBg:         Color(0xFFDDE5EE), // slate tint so the header isn't white
+  seedColor:        Color(0xFF2E58E6),
+  scaffoldBg:       Color(0xFFF3F5FA),
+  appBarBg:         Color(0xFFF3F5FA),
   cardBg:           Color(0xFFFFFFFF),
-  graphBg:          Color(0xFFE9EEF4),
+  graphBg:          Color(0xFFE8ECF5),
   tonicTint:        Color(0xFF64748B),
   tooltipBg:        Color(0xFFFFFFFF),
   playheadColor:    Color(0xFFE11D48),

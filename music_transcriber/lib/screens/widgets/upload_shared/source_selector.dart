@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../design/app_segmented.dart';
 
 enum UploadSource { file, record, link }
 
@@ -17,15 +18,14 @@ class SourceSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedButton<UploadSource>(
-      showSelectedIcon: false,
+    return AppSegmented<UploadSource>(
       segments: const [
-        ButtonSegment(value: UploadSource.file, icon: Icon(Icons.audio_file_rounded), label: Text('File')),
-        ButtonSegment(value: UploadSource.record, icon: Icon(Icons.mic_rounded), label: Text('Record')),
-        ButtonSegment(value: UploadSource.link, icon: Icon(Icons.link_rounded), label: Text('Link')),
+        AppSegment(UploadSource.file, 'File', icon: Icons.audio_file_rounded),
+        AppSegment(UploadSource.record, 'Record', icon: Icons.mic_rounded),
+        AppSegment(UploadSource.link, 'Link', icon: Icons.link_rounded),
       ],
-      selected: {selected},
-      onSelectionChanged: enabled ? (values) => onChanged(values.first) : null,
+      selected: selected,
+      onChanged: enabled ? onChanged : null,
     );
   }
 }
