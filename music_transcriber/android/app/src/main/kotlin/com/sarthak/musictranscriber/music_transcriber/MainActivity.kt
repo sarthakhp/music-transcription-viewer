@@ -30,6 +30,7 @@ class MainActivity : AudioServiceActivity() {
             }
         }
         handleShare(intent)
+        NewPipeChannel.register(flutterEngine.dartExecutor.binaryMessenger)
         AudioPeaksChannel.register(flutterEngine.dartExecutor.binaryMessenger)
         ExportNotifier.register(this, flutterEngine.dartExecutor.binaryMessenger)
 
