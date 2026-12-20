@@ -7,7 +7,7 @@ import 'job_list_tile.dart';
 
 /// The song library (or the failed-songs list): a heading on the canvas and
 /// the songs stacked as one connected group, no outer box.
-class JobListCard extends StatelessWidget {
+class _JobList extends StatelessWidget {
   final List<JobListItem> jobs;
   final Function(String jobId) onJobSelected;
   final Future<void> Function(String jobId)? onJobDeleted;
@@ -30,7 +30,9 @@ class JobListCard extends StatelessWidget {
   final bool showAll;
   final VoidCallback? onToggleShowAll;
 
-  const JobListCard({
+  const _JobList({
+    required this.searchField,
+    required this.searching,
     super.key,
     required this.jobs,
     required this.onJobSelected,
@@ -45,6 +47,10 @@ class JobListCard extends StatelessWidget {
     this.showAll = false,
     this.onToggleShowAll,
   });
+
+  /// Search box shown under the heading, and whether a search is active.
+  final Widget? searchField;
+  final bool searching;
 
   static const _outer = Radius.circular(28);
   static const _inner = Radius.circular(10);
@@ -66,7 +72,12 @@ class JobListCard extends StatelessWidget {
     if (isLoading || jobs.isEmpty) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         header,
-        isLoading ? const _LoadingCard() : const _EmptyCard(),
+        if (searchField != null) searchField!,
+        isLoading
+            ? const _LoadingCard()
+            : searching
+                ? const _NoMatchCard()
+                : const _EmptyCard(),
       ]);
     }
 
@@ -106,6 +117,7 @@ class JobListCard extends StatelessWidget {
       mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
       children: [
         header,
+        if (searchField != null) searchField!,
         if (shrinkWrap) Flexible(child: list) else Expanded(child: list),
         if (canCollapse)
           Padding(
@@ -123,6 +135,144 @@ class JobListCard extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The song library with a search box: filters by title as you type.
+class JobListCard extends StatefulWidget {
+  final List<JobListItem> jobs;
+  final Function(String jobId) onJobSelected;
+  final Future<void> Function(String jobId)? onJobDeleted;
+  final Future<void> Function(String jobId)? onJobRetry;
+  final void Function(JobListItem job)? onReprocess;
+  final bool isLoading;
+  final String title;
+  final bool isFailedList;
+  final bool shrinkWrap;
+  final int? previewCount;
+  final bool showAll;
+  final VoidCallback? onToggleShowAll;
+
+  const JobListCard({
+    super.key,
+    required this.jobs,
+    required this.onJobSelected,
+    this.onJobDeleted,
+    this.onJobRetry,
+    this.onReprocess,
+    this.isLoading = false,
+    this.title = 'Your Songs',
+    this.isFailedList = false,
+    this.shrinkWrap = false,
+    this.previewCount,
+    this.showAll = false,
+    this.onToggleShowAll,
+  });
+
+  @override
+  State<JobListCard> createState() => _JobListCardState();
+}
+
+class _JobListCardState extends State<JobListCard> {
+  final _search = TextEditingController();
+
+  /// Search appears once there are enough songs for scrolling to be a chore.
+  static const _minForSearch = 6;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget;
+    final canSearch = !w.isFailedList && !w.isLoading && w.jobs.length >= _minForSearch;
+    final query = canSearch ? _search.text.trim().toLowerCase() : '';
+    final jobs = query.isEmpty
+        ? w.jobs
+        : [for (final j in w.jobs) if (j.displayName.toLowerCase().contains(query)) j];
+    return _JobList(
+      jobs: jobs,
+      onJobSelected: w.onJobSelected,
+      onJobDeleted: w.onJobDeleted,
+      onJobRetry: w.onJobRetry,
+      onReprocess: w.onReprocess,
+      isLoading: w.isLoading,
+      title: w.title,
+      isFailedList: w.isFailedList,
+      shrinkWrap: w.shrinkWrap,
+      // A search shows every match, not just the preview.
+      previewCount: query.isEmpty ? w.previewCount : null,
+      showAll: w.showAll,
+      onToggleShowAll: w.onToggleShowAll,
+      searching: query.isNotEmpty,
+      searchField: !canSearch
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _SearchField(
+                controller: _search,
+                onChanged: () => setState(() {}),
+              ),
+            ),
+    );
+  }
+}
+
+class _SearchField extends StatelessWidget {
+  final TextEditingController controller;
+  final VoidCallback onChanged;
+  const _SearchField({required this.controller, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return TextField(
+      controller: controller,
+      onChanged: (_) => onChanged(),
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: 'Search your songs',
+        prefixIcon: const Icon(Icons.search_rounded),
+        suffixIcon: controller.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Clear search',
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () {
+                  controller.clear();
+                  onChanged();
+                },
+              ),
+        filled: true,
+        fillColor: c.card,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
+}
+
+class _NoMatchCard extends StatelessWidget {
+  const _NoMatchCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration:
+          BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(28)),
+      child: Text('No songs match your search.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: c.muted)),
     );
   }
 }

@@ -90,7 +90,8 @@ class _WebUploadPanelState extends State<WebUploadPanel> with BusyGuard {
       final email = await _cloud.signedInEmail();
       AccountState.instance.set(email);
       await UploadQueue.instance.restore();
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('[session] restore failed: $e\n$st');
       if (mounted) setState(() => error = explainError(e, during: 'check your sign-in').message);
     }
   }
@@ -206,6 +207,10 @@ class _WebUploadPanelState extends State<WebUploadPanel> with BusyGuard {
       busy: busy,
       onSignIn: _signIn,
       onSignOut: _signOut,
+      onRetry: () {
+        setState(() => error = null);
+        _restoreSession();
+      },
       form: [
         SourceSelector(
           selected: _source,
