@@ -1,7 +1,18 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 import 'quick_play_controller.dart';
+import 'widgets/qp_artwork.dart';
+import '../../design/app_card.dart';
+import '../../design/app_colors.dart';
+import '../../design/app_hero_button.dart';
+import '../../design/app_icon_button.dart';
+import '../../design/app_pill.dart';
+import '../../design/app_slider.dart';
+import '../../design/app_top_bar.dart';
+import 'widgets/qp_control_card.dart';
+import 'widgets/qp_scrubber.dart';
 
 /// Opened by sharing a YouTube link to the app: plays it with pitch/speed.
 class QuickPlayScreen extends StatefulWidget {
@@ -27,146 +38,196 @@ class _QuickPlayScreenState extends State<QuickPlayScreen> {
     super.dispose();
   }
 
-  void _close() =>
-      context.canPop() ? context.pop() : context.go('/');
+  void _close() => context.canPop() ? context.pop() : context.go('/');
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _close();
       },
       child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-              icon: const Icon(Icons.arrow_back), onPressed: _close),
-          title: const Text('Quick play'),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(20),
-          child: _body(context),
+        backgroundColor: c.bg,
+        body: SafeArea(
+          child: Column(children: [
+            AppTopBar(title: 'Quick play', onBack: _close),
+            Expanded(child: _content(c)),
+          ]),
         ),
       ),
     );
   }
 
-  Widget _body(BuildContext context) {
-    if (_c.loading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+  Widget _content(AppColors c) {
+    if (_c.loading) return const Center(child: CircularProgressIndicator());
     if (_c.error != null) {
       return Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_c.error!, textAlign: TextAlign.center),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: _c.load, child: const Text('Retry')),
-        ]),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(_c.error!,
+                textAlign: TextAlign.center, style: TextStyle(color: c.text)),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: _c.load, child: const Text('Retry')),
+          ]),
+        ),
       );
     }
     final s = _c.stream!;
-    return ListView(children: [
-      Text(s.title, style: Theme.of(context).textTheme.titleLarge),
-      if (s.author != null) Text(s.author!),
-      const SizedBox(height: 16),
-      _Transport(player: _c.player),
-      const Divider(height: 32),
-      _Labeled(
-        label: 'Pitch: ${_c.semitones > 0 ? '+' : ''}${_c.semitones} semitones',
-        onReset: () => _c.setSemitones(0),
-        child: Row(children: [
-          IconButton(
-              onPressed: () => _c.setSemitones(_c.semitones - 1),
-              icon: const Icon(Icons.remove)),
-          Expanded(
-            child: Slider(
-              min: -12,
-              max: 12,
-              divisions: 24,
-              value: _c.semitones.toDouble(),
-              onChanged: (v) => _c.setSemitones(v.round()),
-            ),
+    return LayoutBuilder(builder: (context, box) {
+      final art = math.min(240.0, math.max(150.0, box.maxHeight * 0.26));
+      return CustomScrollView(slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(children: [
+              const Spacer(flex: 2),
+              QpArtwork(imageUrl: s.thumbnailUrl, size: art),
+              const SizedBox(height: 24),
+              Text(s.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 21,
+                      height: 26 / 21,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                      color: c.text)),
+              if (s.author != null) ...[
+                const SizedBox(height: 4),
+                Text(s.author!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: c.muted)),
+              ],
+              const Spacer(flex: 2),
+              QpScrubber(player: _c.player),
+              const SizedBox(height: 8),
+              _transport(c),
+              const Spacer(flex: 1),
+              AppGroupCard(children: [_pitchCard(), _speedCard(c)]),
+              const SizedBox(height: 16),
+            ]),
           ),
-          IconButton(
-              onPressed: () => _c.setSemitones(_c.semitones + 1),
-              icon: const Icon(Icons.add)),
-        ]),
-      ),
-      _Labeled(
-        label: 'Speed: ${_c.speed.toStringAsFixed(2)}x',
-        onReset: () => _c.setSpeed(1),
-        child: Slider(
-          min: 0.5,
-          max: 1.5,
-          divisions: 20,
-          value: _c.speed,
-          onChanged: _c.setSpeed,
         ),
-      ),
+      ]);
+    });
+  }
+
+  Widget _transport(AppColors c) {
+    const gap = SizedBox(width: 20);
+    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      AppIconButton(
+          icon: Icons.replay_10_rounded,
+          label: 'Seek back 10 seconds',
+          size: 56,
+          iconSize: 28,
+          background: c.seekBtn,
+          foreground: c.seekBtnIcon,
+          onPressed: () => _c.seekBy(const Duration(seconds: -10))),
+      gap,
+      _playButton(),
+      gap,
+      AppIconButton(
+          icon: Icons.forward_10_rounded,
+          label: 'Seek forward 10 seconds',
+          size: 56,
+          iconSize: 28,
+          background: c.seekBtn,
+          foreground: c.seekBtnIcon,
+          onPressed: () => _c.seekBy(const Duration(seconds: 10))),
     ]);
   }
-}
 
-class _Labeled extends StatelessWidget {
-  final String label;
-  final VoidCallback onReset;
-  final Widget child;
-  const _Labeled(
-      {required this.label, required this.onReset, required this.child});
-
-  @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Expanded(child: Text(label)),
-            TextButton(onPressed: onReset, child: const Text('Reset')),
-          ]),
-          child,
-        ],
+  Widget _playButton() => StreamBuilder<PlayerState>(
+        stream: _c.player.playerStateStream,
+        builder: (context, snap) {
+          final st = snap.data;
+          final playing = st?.playing ?? false;
+          return AppHeroButton(
+            active: playing,
+            busy: st?.processingState == ProcessingState.loading ||
+                st?.processingState == ProcessingState.buffering,
+            inactiveIcon: Icons.play_arrow_rounded,
+            activeIcon: Icons.pause_rounded,
+            inactiveLabel: 'Play',
+            activeLabel: 'Pause',
+            onPressed: playing ? _c.player.pause : _c.player.play,
+          );
+        },
       );
-}
 
-class _Transport extends StatelessWidget {
-  final AudioPlayer player;
-  const _Transport({required this.player});
+  Widget _pitchCard() {
+    final n = _c.semitones;
+    return QpControlCard(
+      label: 'Pitch',
+      value: n > 0 ? '+$n' : '$n',
+      unit: n.abs() == 1 ? 'step' : 'steps',
+      changed: n != 0,
+      resetLabel: 'Reset pitch',
+      minusLabel: 'Decrease pitch',
+      plusLabel: 'Increase pitch',
+      onReset: () => _c.setSemitones(0),
+      onMinus: () => _c.setSemitones(n - 1),
+      onPlus: () => _c.setSemitones(n + 1),
+      slider: AppSlider(
+        semanticLabel: 'Pitch',
+        min: -12,
+        max: 12,
+        divisions: 24,
+        anchor: 0,
+        showStops: true,
+        value: n.toDouble(),
+        onChanged: (v) => _c.setSemitones(v.round()),
+      ),
+    );
+  }
 
-  static String _fmt(Duration d) =>
-      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<Duration>(
-      stream: player.positionStream,
-      builder: (context, snap) {
-        final pos = snap.data ?? Duration.zero;
-        final dur = player.duration ?? Duration.zero;
-        final max = dur.inMilliseconds.toDouble();
-        return Column(children: [
-          Slider(
-            max: max > 0 ? max : 1,
-            value: pos.inMilliseconds.toDouble().clamp(0, max > 0 ? max : 1),
-            onChanged: (v) => player.seek(Duration(milliseconds: v.round())),
-          ),
-          Row(children: [
-            Text(_fmt(pos)),
-            const Spacer(),
-            StreamBuilder<PlayerState>(
-              stream: player.playerStateStream,
-              builder: (context, st) {
-                final playing = st.data?.playing ?? false;
-                return IconButton.filled(
-                  iconSize: 36,
-                  onPressed: playing ? player.pause : player.play,
-                  icon: Icon(playing ? Icons.pause : Icons.play_arrow),
-                );
-              },
-            ),
-            const Spacer(),
-            Text(_fmt(dur)),
-          ]),
-        ]);
-      },
+  Widget _speedCard(AppColors c) {
+    final sp = _c.speed;
+    const presets = [0.75, 1.0, 1.25, 1.5];
+    return QpControlCard(
+      label: 'Speed',
+      value: '${sp.toStringAsFixed(2)}×',
+      unit: '',
+      changed: (sp - 1).abs() > 0.001,
+      resetLabel: 'Reset speed',
+      minusLabel: 'Decrease speed',
+      plusLabel: 'Increase speed',
+      onReset: () => _c.setSpeed(1),
+      onMinus: () => _c.setSpeed(sp - QuickPlayController.speedStep),
+      onPlus: () => _c.setSpeed(sp + QuickPlayController.speedStep),
+      slider: AppSlider(
+        semanticLabel: 'Speed',
+        min: QuickPlayController.minSpeed,
+        max: QuickPlayController.maxSpeed,
+        divisions: 20,
+        anchor: 1,
+        value: sp,
+        onChanged: _c.setSpeed,
+      ),
+      footer: Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            for (final p in presets)
+              AppPill(
+                label: '${p.toStringAsFixed(p == 1.0 ? 1 : 2)}×',
+                semanticLabel: 'Speed ${p}x',
+                active: (sp - p).abs() < 0.001,
+                onTap: () => _c.setSpeed(p),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

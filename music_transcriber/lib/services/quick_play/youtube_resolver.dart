@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import 'stream_resolver.dart';
 
@@ -28,10 +29,26 @@ class YoutubeResolver implements StreamResolver {
     [YoutubeApiClient.android],
   ];
 
+  /// Library parser first; then the `v=` query, then any 11-char id in the
+  /// path (shorts, live, embed, music links with extra params).
+  @visibleForTesting
+  static String? videoId(Uri link) {
+    final parsed = VideoId.parseVideoId(link.toString());
+    if (parsed != null) return parsed;
+    final v = link.queryParameters['v'];
+    if (v != null && RegExp(r'^[\w-]{11}$').hasMatch(v)) return v;
+    for (final seg in link.pathSegments.reversed) {
+      if (RegExp(r'^[\w-]{11}$').hasMatch(seg)) return seg;
+    }
+    return null;
+  }
+
   @override
   Future<ResolvedStream> resolve(Uri link) async {
-    final id = VideoId.parseVideoId(link.toString());
-    if (id == null) throw const ResolveException('No video in this link.');
+    final id = videoId(link);
+    if (id == null) {
+      throw ResolveException('No video in this link: $link');
+    }
     Object? last;
     for (final clients in _clientSets) {
       try {
@@ -44,6 +61,7 @@ class YoutubeResolver implements StreamResolver {
           title: video.title,
           author: video.author,
           duration: video.duration,
+          thumbnailUrl: video.thumbnails.highResUrl,
         );
       } catch (e) {
         last = e;

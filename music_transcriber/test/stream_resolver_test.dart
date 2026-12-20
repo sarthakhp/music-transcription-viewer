@@ -52,4 +52,20 @@ void main() {
     }
     expect(YoutubeResolver.isYoutube(Uri.parse('https://example.com/x')), isFalse);
   });
+
+  test('extracts the id from watch, music, shorts, share and live links', () {
+    const id = 'dQw4w9WgXcQ';
+    for (final u in [
+      'https://www.youtube.com/watch?v=$id',
+      'https://music.youtube.com/watch?v=$id&si=abc',
+      'https://youtube.com/shorts/$id',
+      'https://youtube.com/shorts/$id?si=xyz',
+      'https://youtu.be/$id?si=abc',
+      'https://m.youtube.com/watch?v=$id&list=RDx',
+      'https://www.youtube.com/live/$id',
+    ]) {
+      expect(YoutubeResolver.videoId(Uri.parse(u)), id, reason: u);
+    }
+    expect(YoutubeResolver.videoId(Uri.parse('https://youtube.com/')), isNull);
+  });
 }

@@ -4,12 +4,14 @@ class ResolvedStream {
   final String title;
   final String? author;
   final Duration? duration;
+  final String? thumbnailUrl;
   final Map<String, String> headers;
   const ResolvedStream({
     required this.url,
     required this.title,
     this.author,
     this.duration,
+    this.thumbnailUrl,
     this.headers = const {},
   });
 }
