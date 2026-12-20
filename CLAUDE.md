@@ -178,6 +178,8 @@ The overlay (`LoadingOverlay`) in `home_screen.dart` is visible when:
 ## Android app (phone)
 Built from the same Flutter code: `android/` project under `music_transcriber/`, package `com.sarthak.musictranscriber.music_transcriber`. It runs in **remote mode** (reads the Firebase library, like the hosted site) plus phone-only features.
 ```bash
+# Easiest and safest: scripts/build_phone.sh (has the index URL built in; a plain
+# `flutter build apk` leaves the song list EMPTY).
 IDX=<public index.json URL>   # the FIREBASE_INDEX_URL CI variable
 flutter build apk --debug --dart-define=DATA_SOURCE=remote --dart-define=FIREBASE_INDEX_URL="$IDX"
 adb -s <serial> install -r build/app/outputs/flutter-apk/app-debug.apk   # retry: wireless adb is flaky
